@@ -179,23 +179,23 @@ it.each([
 });
 
 it.each(["pending", "suspending"] as const)(
-  "defers during %s Sleep and completes in an ordinary wake turn",
+  "pauses during %s Sleep until explicitly resumed",
   async (phase) => {
     let sleeping = false;
+    const ownerDenied = durableError("Fixture owner admission denied");
     const { agent, events, received } = await open(
       [
         () => {
           sleeping = true;
           return fauxAssistantMessage("Going to sleep");
         },
+        fauxAssistantMessage("Awake"),
         report(completed),
         fauxAssistantMessage("Done"),
       ],
       {
         checkAdmission: () =>
-          phase === "suspending" && sleeping
-            ? errAsync(durableError("Fixture owner admission denied"))
-            : okAsync(undefined),
+          phase === "suspending" && sleeping ? errAsync(ownerDenied) : okAsync(undefined),
         checkInputAdmission: () =>
           sleeping
             ? errAsync({
@@ -209,12 +209,27 @@ it.each(["pending", "suspending"] as const)(
     try {
       (await agent.request("set", set))._unsafeUnwrap();
       (await agent.waitForIdle())._unsafeUnwrap();
+      const paused = {
+        revision: "2",
+        objective,
+        status: "paused",
+        reason: "Scheduled sleep prevented automatic continuation.",
+      };
       expect(received).toEqual([kickoff]);
-      expect(events).toEqual([{ revision: "1", objective, status: "active" }]);
-      expect(current(agent)).toEqual(events[0]);
+      expect(events).toEqual([{ revision: "1", objective, status: "active" }, paused]);
+      expect(current(agent)).toEqual(paused);
+
+      const resume = { type: "goal_resume", revision: paused.revision } as const;
+      const refused = await agent.request("resume-while-sleeping", resume);
+      if (phase === "suspending") expect(refused._unsafeUnwrapErr()).toEqual(ownerDenied);
+      else
+        expect(refused._unsafeUnwrap()).toEqual({
+          type: "rejected",
+          error: { code: "busy", message: "Fixture sleep refusal", retryable: true },
+        });
 
       sleeping = false;
-      const wake = "Finish the goal";
+      const wake = "Awake after sleep";
       expect(
         (
           await agent.request("wake", {
@@ -225,8 +240,19 @@ it.each(["pending", "suspending"] as const)(
         )._unsafeUnwrap(),
       ).toMatchObject({ type: "accepted" });
       (await agent.waitForIdle())._unsafeUnwrap();
-      expect(received).toEqual([kickoff, wake, wake]);
-      expect(current(agent)).toMatchObject({ status: "complete", reason: completed.evidence });
+      expect(received).toEqual([kickoff, wake]);
+      expect(current(agent)).toEqual(paused);
+
+      expect((await agent.request("resume", resume))._unsafeUnwrap()).toEqual({
+        type: "goal_applied",
+        duplicate: false,
+      });
+      (await agent.waitForIdle())._unsafeUnwrap();
+      expect(received).toEqual([kickoff, wake, kickoff, kickoff]);
+      expect(events.slice(2)).toEqual([
+        { revision: "3", objective, status: "active" },
+        { revision: "4", objective, status: "complete", reason: completed.evidence },
+      ]);
       expect(records(agent)).toContain("Goal complete.");
     } finally {
       await agent.close();

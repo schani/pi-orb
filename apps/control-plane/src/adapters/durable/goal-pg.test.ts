@@ -298,7 +298,12 @@ it.each(["set", "resume", "automatic"] as const)(
         workAtBoundary = agent.workActive();
       }
     });
-    const active = { objective, status: "active", revision };
+    const paused = {
+      objective,
+      status: "paused",
+      revision: kind === "resume" ? "3" : "2",
+      reason: "Scheduled sleep prevented automatic continuation.",
+    };
     try {
       expect(
         (await agent.request(kind, kickoff(kind === "automatic" ? "set" : kind)))._unsafeUnwrap(),
@@ -325,7 +330,7 @@ it.each(["set", "resume", "automatic"] as const)(
       expect(agent.workActive()).toBe(false);
       expect((await agent.prepareIdleStop())._unsafeUnwrap()).toMatchObject({ prepared: true });
       expect(agent.sleepSuspensionFailure()).toBeUndefined();
-      expect(agent.snapshot()._unsafeUnwrap().goal).toEqual(active);
+      expect(agent.snapshot()._unsafeUnwrap().goal).toEqual(paused);
       const [submissions, afterRuns] = await Promise.all([
         storage.scanSubmissions({ conversationId: ROOT_CONVERSATION_ID }, 8, undefined, context),
         storage.scanTasks({ kind: "orb.goal-after-run" }, 8, undefined, context),
@@ -343,7 +348,7 @@ it.each(["set", "resume", "automatic"] as const)(
         { status: "terminal", outcome: { status: "completed", result: "deferred_sleep" } },
       ]);
       (await agent.close())._unsafeUnwrap();
-      expect((await persistence.snapshot(task, orb))._unsafeUnwrap().goal).toEqual(active);
+      expect((await persistence.snapshot(task, orb))._unsafeUnwrap().goal).toEqual(paused);
     } finally {
       answer.resolve();
       await agent.close();

@@ -608,7 +608,13 @@ it.each(["input", "cap"] as const)("records Sleep deferral before the %s gate", 
       ...(gate === "input" ? ["Already admitted"] : []),
     ]);
     expect(test.nativeInputs.size).toBe(sleepingAt);
-    expect(await test.view()).toEqual(started);
+    const paused = await test.view();
+    expect(paused).toMatchObject({
+      objective,
+      status: "paused",
+      reason: "Scheduled sleep prevented automatic continuation.",
+    });
+    expect(paused?.revision).not.toBe(started.revision);
     expect(
       test.commits.flatMap(({ changes }) =>
         changes.flatMap((change) =>

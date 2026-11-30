@@ -341,8 +341,10 @@ export function goalExtension(followUp: (goal: GoalView) => UserInput, admission
             return finished("different_answer");
 
           const allowed = await admission?.(context);
-          if (allowed?.isErr() && allowed.error.disposition === "sleep")
+          if (allowed?.isErr() && allowed.error.disposition === "sleep") {
+            stopGoal(state, "paused", "Scheduled sleep prevented automatic continuation.");
             return finished("deferred_sleep");
+          }
 
           const { items } = await tx.doc(InboxDoc, root.id);
           const pending = items.some((item) => item.mode === "write" && item.entry.head === "self")
