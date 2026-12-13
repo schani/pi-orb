@@ -14,8 +14,12 @@ const packages = [
     package: "node_modules/@earendil-works/pi-ai",
     version: "1.6.1",
     patch: "@earendil-works+pi-ai+1.6.1.patch",
-    sha: "4be4716fab2488d2f59c3f7b2436f09b35625c901afc911090734b2ee48e9ac8",
+    sha: "a53b47b911df5b7b029c15184cb2ed062d13ff9cd4075703018f6e44113cf52e",
     files: {
+      "node_modules/@earendil-works/pi-ai/dist/providers/data/openai-codex.json": [
+        "3508571266bc2f2bc325d56340102c50313e9ed6c8ec427662e8fd491fb701df",
+        "ec7da388f63e4f0916622d2df98fa3138f5018f5df30f41761dbe7fcebd70ca5",
+      ],
       "node_modules/@earendil-works/pi-ai/dist/api/openai-codex-responses.js": [
         "2ad1b8b3f345b2c913fbc7ba16d1cc81e422f1a50e0db555793d14287895dbf4",
         "2bcc8d0b02e75cf75fbafa0c457ec4659f3dd4231f46366159540e00090fa2af",

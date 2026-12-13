@@ -2652,7 +2652,7 @@ function settingsFor(
       settings: { model: { provider: "openai-codex", id: "gpt-6.2-sol" }, thinkingLevel: "high" },
       models: (
         [
-          ["gpt-6.2-astra", "Astra"],
+          ["gpt-6.3-astra", "Astra"],
           ["gpt-6.2-sol", "Sol"],
           ["gpt-6.1-terra", "Terra"],
           ["gpt-6-luna", "Luna"],

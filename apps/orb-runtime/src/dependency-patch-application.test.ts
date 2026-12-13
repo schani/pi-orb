@@ -260,7 +260,7 @@ describe("sealed dependency patch application", () => {
     expect(sha(target)).toBe(before);
   });
   it("preserves every shipped patch checksum", () => {
-    const evidence = `4be4716fab2488d2f59c3f7b2436f09b35625c901afc911090734b2ee48e9ac8  patches/@earendil-works+pi-ai+1.6.1.patch
+    const evidence = `a53b47b911df5b7b029c15184cb2ed062d13ff9cd4075703018f6e44113cf52e  patches/@earendil-works+pi-ai+1.6.1.patch
  da4461068e4c2335186f947ca40ab42249478a3ea8369c3b3ce5b8393aeebf70  patches/@earendil-works+pi-codemode+1.6.1.patch
  df8cd406718f16abb7735f01cb35dd29acbd13b7b89133f91d7ed64a8d14c3db  patches/@earendil-works+pi-durable+1.6.1.patch`;
     for (const line of evidence.trim().split("\n")) {

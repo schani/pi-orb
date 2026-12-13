@@ -170,7 +170,7 @@ it("viewing an idle-stopped Pi orb leaves it stopped; Send wakes it and applies 
     expect((await orbApi("POST", "/stop")).status).toBe(202);
     const stopped = await waitForStopped("manual Stop");
     expect(stopped["stopReason"]).toBe("manual");
-    const model = { provider: "openai-codex", id: "gpt-6.2-astra" };
+    const model = { provider: "openai-codex", id: "gpt-6.3-astra" };
     expect(stopped["queueableModels"]).toContainEqual(expect.objectContaining(model));
     const calls = activeCp.modelRequests ?? expect.fail("missing model request recorder");
     const beforeSend = calls.length;

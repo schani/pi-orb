@@ -6,7 +6,8 @@ import {
   streamSimple,
 } from "@earendil-works/pi-ai/api/openai-codex-responses";
 import { getBuiltinModel } from "@earendil-works/pi-ai/providers/all";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { openaiCodexProvider } from "@earendil-works/pi-ai/providers/openai-codex";
+import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 
 const sessionId = "offline-continuation";
 const claims = Buffer.from(
@@ -110,6 +111,21 @@ async function twoTurns(transport?: SimpleStreamOptions["transport"]) {
   ).result();
   expect(second.stopReason).toBe("stop");
 }
+
+it("sends Astra 6.3 and its mapped effort over the pinned Codex transport", async () => {
+  const mock = mockTransport();
+  const astra = openaiCodexProvider()
+    .getModels()
+    .find(({ id }) => id === "gpt-6.3-astra");
+  assert(astra, "missing Astra 6.3 from the Codex catalog");
+  const result = await streamSimple(
+    astra,
+    normalizeContext({ messages: [{ role: "user", content: "work", timestamp: 0 }] }),
+    { apiKey, sessionId, env: {}, reasoning: "minimal" },
+  ).result();
+  expect(result.stopReason).toBe("stop");
+  expect(mock.requests).toMatchObject([{ model: "gpt-6.3-astra", reasoning: { effort: "low" } }]);
+});
 
 it.each([
   [undefined, false],

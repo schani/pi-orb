@@ -20,8 +20,9 @@ Upstream: https://github.com/earendil-works/pi/tree/v1.6.1/packages/ai
 Published artifact: https://registry.npmjs.org/@earendil-works/pi-ai/-/pi-ai-1.6.1.tgz
 Artifact SHA-256: `192c407bd69c06358c68519aa6290adc8362b132bee9117480c7604456d5073b`.
 Artifact integrity: `sha512-EyorgVyA2s4MxNl7YOapzOpdxrc8HUgxHEIOo8QRMK35P7PCOsSiWzMLf6ixKl3/obkg7I3wGJWHq+FdbUz43g==`.
-Patch SHA-256: `4be4716fab2488d2f59c3f7b2436f09b35625c901afc911090734b2ee48e9ac8`.
+Patch SHA-256: `a53b47b911df5b7b029c15184cb2ed062d13ff9cd4075703018f6e44113cf52e`.
 
-Keep typed, bounded Codex failure facts and request-bound safe broker metadata. Runtime errors expose only valid WebSocket close codes; typed diagnostics retain allowlisted codes, validated request IDs and bounded numeric fields. Native Codex request rendering, transport and the model catalog are unchanged by the patch. Regression: `apps/control-plane/src/adapters/durable/codex-diagnostics.contract.test.ts`.
+- Keep typed, bounded Codex failure facts and request-bound safe broker metadata. Runtime errors expose only valid WebSocket close codes; typed diagnostics retain allowlisted codes, validated request IDs and bounded numeric fields. Request rendering and transport behavior are unchanged. Regression: `apps/control-plane/src/adapters/durable/codex-diagnostics.contract.test.ts`.
+- Backport only `chat:gpt-6.3-astra` from `dist/providers/data/openai-codex.json` in [pi-ai 1.10.0](https://registry.npmjs.org/@earendil-works/pi-ai/-/pi-ai-1.10.0.tgz).
 
 Pristine/patched file hashes: `scripts/apply-dependency-patches.mjs`. Install scope: `docs/stack.md`.

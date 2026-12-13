@@ -37,7 +37,7 @@ describe("Durable public model catalog", () => {
       assert(settings);
       expect(settings.models.map(({ name }) => name)).toEqual(["Astra", "Sol", "Terra", "Luna"]);
       expect(settings?.models.map(({ provider, id }) => ({ provider, id }))).toEqual([
-        { provider: "openai-codex", id: "gpt-6.2-astra" },
+        { provider: "openai-codex", id: "gpt-6.3-astra" },
         { provider: "openai-codex", id: "gpt-6.2-sol" },
         { provider: "openai-codex", id: "gpt-6.1-terra" },
         { provider: "openai-codex", id: "gpt-6-luna" },
@@ -52,19 +52,19 @@ describe("Durable public model catalog", () => {
         model: { provider: "openai-codex", id: "gpt-6.2-sol" },
         thinkingLevel: "high",
       });
-      const terra = settings.models.find(({ name }) => name === "Terra");
-      assert(terra);
+      const astra = settings.models.find(({ name }) => name === "Astra");
+      assert(astra);
       expect(
-        (await agent.request("terra", { type: "set_model", model: terra }))._unsafeUnwrap(),
+        (await agent.request("astra", { type: "set_model", model: astra }))._unsafeUnwrap(),
       ).toMatchObject({
         type: "settings_applied",
       });
       expect(agent.snapshot()._unsafeUnwrap().settings?.settings.model).toEqual({
-        provider: terra.provider,
-        id: terra.id,
+        provider: astra.provider,
+        id: astra.id,
       });
       // The public catalog does not prune the inference registry or rename model IDs.
-      expect(runtime.getModel("openai-codex", "gpt-5.6-terra")?.name).toBe("GPT-5.6 Terra");
+      expect(runtime.getModel("openai-codex", "gpt-6.2-astra")?.name).toBe("GPT-6.2 Astra");
     } finally {
       await agent.close();
     }
@@ -85,18 +85,18 @@ describe("Durable public model catalog", () => {
         instructions: "",
         initialSettings: { model: { provider: "openai-codex", id }, thinkingLevel: "high" },
       });
-    const original = (await open("gpt-5.6-terra"))._unsafeUnwrap();
+    const original = (await open("gpt-6.2-astra"))._unsafeUnwrap();
     expect(original.snapshot()._unsafeUnwrap().settings?.settings.model).toEqual({
       provider: "openai-codex",
-      id: "gpt-5.6-terra",
+      id: "gpt-6.2-astra",
     });
     await original.close();
     const resumed = (await open("removed-initial-intent"))._unsafeUnwrap();
     try {
       const settings = resumed.snapshot()._unsafeUnwrap().settings;
-      expect(settings?.settings.model).toEqual({ provider: "openai-codex", id: "gpt-5.6-terra" });
+      expect(settings?.settings.model).toEqual({ provider: "openai-codex", id: "gpt-6.2-astra" });
       expect(settings?.models.map(({ name }) => name)).toEqual(["Astra", "Sol", "Terra", "Luna"]);
-      expect(settings?.models.find(({ name }) => name === "Terra")?.id).toBe("gpt-6.1-terra");
+      expect(settings?.models.find(({ name }) => name === "Astra")?.id).toBe("gpt-6.3-astra");
       const stream = vi.spyOn(runtime, "streamSimple");
       const storage = new MemoryStorage();
       const fresh = (await open("removed-after-spawn", storage))._unsafeUnwrap();
