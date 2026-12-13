@@ -183,7 +183,7 @@ describe("native image SSH host-key boot contract", () => {
       await mkdir(bin);
       await writeFile(
         join(bin, "dpkg-query"),
-        `#!/bin/bash\nprintf %s "\${GUEST_VERSION:-1:20261021.00-g1}"\n`,
+        `#!/bin/bash\nprintf %s "\${GUEST_VERSION:-1:20261204.00-g1}"\n`,
         {
           mode: 0o755,
         },
@@ -210,10 +210,11 @@ esac
           env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, ...env },
         });
       await expect(run()).resolves.toBeDefined();
-      await expect(run({ GUEST_VERSION: "1:20260715.00-g1" })).rejects.toMatchObject({
-        code: 1,
-        stderr: expect.stringContaining("PI_ORB_SEAL_GUARD_FAILED=google_package_version"),
-      });
+      for (const GUEST_VERSION of ["1:20261021.00-g1", "1:20260921.00-g1"])
+        await expect(run({ GUEST_VERSION })).rejects.toMatchObject({
+          code: 1,
+          stderr: expect.stringContaining("PI_ORB_SEAL_GUARD_FAILED=google_package_version"),
+        });
       await expect(run({ BEFORE: "ssh.service sshd.service" })).rejects.toMatchObject({
         code: 1,
         stderr: expect.stringContaining("PI_ORB_SEAL_GUARD_FAILED=google_manager_before_ssh"),

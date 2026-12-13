@@ -55,7 +55,7 @@ curl --fail --silent --show-error http://127.0.0.1:8080/v1/health | python3 -c '
 test "$(dpkg-query -W -f='${Version}' docker-ce)" = '5:29.10.1-1~debian.12~bookworm'
 test "$(dpkg-query -W -f='${Version}' docker-ce-cli)" = '5:29.10.1-1~debian.12~bookworm'
 test "$(dpkg-query -W -f='${Version}' containerd.io)" = '2.4.2-4~debian.12~bookworm'
-test "$(dpkg-query -W -f='${Version}' google-guest-agent)" = '1:20261021.00-g1'
+test "$(dpkg-query -W -f='${Version}' google-guest-agent)" = '1:20261204.00-g1'
 docker --version
 containerd --version
 dockerd --validate --config-file=/etc/docker/daemon.json

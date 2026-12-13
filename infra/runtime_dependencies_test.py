@@ -96,7 +96,7 @@ class RuntimeDependenciesTests(unittest.TestCase):
             'docker-ce': '5:29.10.1-1~debian.12~bookworm',
             'docker-ce-cli': '5:29.10.1-1~debian.12~bookworm',
             'containerd.io': '2.4.2-4~debian.12~bookworm',
-            'google-guest-agent': '1:20261021.00-g1',
+            'google-guest-agent': '1:20261204.00-g1',
         }
         for package, version in expected.items():
             with self.subTest(package=package):

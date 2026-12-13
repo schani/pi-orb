@@ -4,7 +4,7 @@ The image uses Debian 12's GCE guest image and installs packages without
 APT recommendations. `packages.tsv` records every resolved package and its
 installed size; transitive libraries remain only as dependencies of this baseline.
 
-- Google guest agent 1:20261021.00-g1, systemd, SSH, CA certificates: VM boot and operation.
+- Google guest agent 1:20261204.00-g1, systemd, SSH, CA certificates: VM boot and operation.
 - Node 26.13.1 LTS, npm 12.2.3, runtime npm dependencies, native node-pty: agent and terminal.
 - Bun 1.4.5 (`bun`, `bunx`): project JavaScript runtime/package tooling; checksum-pinned x64 baseline archive, shared with Docker via `infra/install_bun.sh`.
 - Docker Engine/CLI 29.10.1, containerd.io 2.4.2-4, Buildx, Compose: project containers/builds.
@@ -26,7 +26,8 @@ autoremove over the GCE base image.
 The base is `projects/debian-cloud/global/images/debian-12-bookworm-v20261027`.
 Builds refresh installed Debian packages, pin Docker/CLI to
 `5:29.10.1-1~debian.12~bookworm`, containerd.io to
-`2.4.2-4~debian.12~bookworm`, and google-guest-agent to `1:20261021.00-g1`.
+`2.4.2-4~debian.12~bookworm`, and google-guest-agent to `1:20261204.00-g1`
+([postmortem](../../docs/postmortems/2026-12-13-native-guest-agent-apt-pin.md)).
 Docker's Bookworm repository does not offer containerd 2.3.7 LTS. Build and
 acceptance validate exact versions and parse the configured persistent roots
 without starting daemons.
