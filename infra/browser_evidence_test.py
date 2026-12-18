@@ -143,7 +143,7 @@ class BrowserEvidenceTest(unittest.TestCase):
         self.assertIn('    timeout-minutes: 60', body)
         self.assertIn('        shard: [1, 2, 3, 4]', body)
         workflow_steps = steps('e2e.yml')
-        self.assertIn("node-version: '26.13.1'", workflow_steps['Set up Node.js'])
+        self.assertIn("node-version: '26.15.1'", workflow_steps['Set up Node.js'])
         self.assertIn('run: npm ci', workflow_steps['Install dependencies'])
         self.assertIn('run: |\n          npm run test:e2e:install\n', workflow_steps['Install pinned browser engines and system dependencies'])
         full = workflow_steps['Run end-to-end test']
